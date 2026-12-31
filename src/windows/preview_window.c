@@ -96,8 +96,9 @@ static void assembler_timeout_handler(void) {
 static void request_retry_handler(void *data) {
   s_request_retry_timer = NULL;
   if (s_frame_requested && preview_is_enabled()) {
-    // If capture is in progress, don't queue more timers - picture_taken_callback will restart
+    // If capture is in progress, wait longer - picture_taken_callback restarts sooner if the photo succeeds
     if (comm_capture_in_progress()) {
+      s_request_retry_timer = app_timer_register(REQUEST_TIMEOUT_MS, request_retry_handler, NULL);
       return;
     }
 
