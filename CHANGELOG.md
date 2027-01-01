@@ -2,10 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+Versions use `X.Y`, as the Rebble store does not support semantic versioning:
+
+- `X` is bumped for major or breaking changes
+- `Y` is bumped for new features and fixes
+
+Versions before 2.2 used `X.Y.Z`.
+
+## [2.2] - 2027-01-01
+
+### Changed
+
+- Switch to `X.Y` version numbers.
+
+### Fixed
+
+- Fix the preview freezing when the phone doesn't confirm that a photo was taken. The watch now keeps requesting new frames until the preview recovers.
 
 ## [2.0.3] - 2026-04-26
+
+Released on Rebble as 2.1.
 
 ### Fixed
 
