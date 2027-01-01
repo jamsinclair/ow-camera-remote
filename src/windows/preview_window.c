@@ -540,10 +540,9 @@ static void preview_window_appear(Window *window) {
   s_preview_visible = true;
   update_timer_icon();
 
-  // Reinitialize frame buffer in case color mode changed while menu was open
+  // Recreate the frame buffer freed in preview_window_disappear, using the current color mode
   frame_buffer_manager_init();
 
-  // Get updated frame buffer after potential reinitialization
   s_frame_buffer = frame_buffer_manager_get_buffer();
   if (!s_frame_buffer) {
     APP_LOG(APP_LOG_LEVEL_ERROR, "preview_window_appear: Failed to get frame buffer after reinit");
@@ -572,6 +571,11 @@ static void preview_window_disappear(Window *window) {
     s_request_retry_timer = NULL;
   }
   s_frame_requested = false;
+
+  // Leave more memory for menus, preview_window_appear creates a new frame buffer
+  message_assembler_deinit();
+  frame_buffer_manager_deinit();
+  s_frame_buffer = NULL;
 }
 
 static void preview_window_unload(Window *window) {
