@@ -1,4 +1,5 @@
 #include "message_header.h"
+#include "../logging.h"
 #include <pebble.h>
 
 bool parse_first_message_header(const uint8_t* data, size_t length,

@@ -1,6 +1,7 @@
 #include <pebble.h>
 #include "comm/comm.h"
 #include "../app_settings.h"
+#include "../logging.h"
 #include <time.h>
 
 typedef void(MsgReceivedCallback)(void);

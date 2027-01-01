@@ -11,6 +11,7 @@
 #include "../preview/message_header.h"
 #include "../settings/preview_settings.h"
 #include "../app_settings.h"
+#include "../logging.h"
 
 static Window *s_preview_window;
 static Layer *s_canvas_layer;

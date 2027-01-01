@@ -1,6 +1,7 @@
 #include "message_assembler.h"
 #include "frame_buffer_manager.h"
 #include "bw_format.h"
+#include "../logging.h"
 #include "../lib/tinflate/tinflate.h"
 #include <pebble.h>
 #include <string.h>
