@@ -2,7 +2,9 @@
 #include "frame_buffer_manager.h"
 #include "bw_format.h"
 #include "../logging.h"
+#ifdef PBL_COLOR
 #include "../lib/tinflate/tinflate.h"
+#endif
 #include <pebble.h>
 #include <string.h>
 #include <time.h>
@@ -30,6 +32,7 @@ static AssemblerState s_state = {
 // Timeout callback for multi-message assembly
 static AssemblerTimeoutCallback s_timeout_callback = NULL;
 
+#ifdef PBL_COLOR
 // Timeout handler when multi-message assembly takes too long
 static void assembly_timeout_handler(void *data) {
   s_state.timeout_timer = NULL;
@@ -43,6 +46,7 @@ static void assembly_timeout_handler(void *data) {
     s_timeout_callback();
   }
 }
+#endif
 
 void message_assembler_init(GBitmap *target_bitmap) {
   s_state.target_bitmap = target_bitmap;
@@ -77,6 +81,7 @@ void message_assembler_register_timeout_callback(AssemblerTimeoutCallback callba
   s_timeout_callback = callback;
 }
 
+#ifdef PBL_COLOR
 // Decompress a chunk directly to the target bitmap at current offset
 static bool decompress_chunk_to_bitmap(
   const uint8_t *compressed_data,
@@ -125,6 +130,7 @@ static bool decompress_chunk_to_bitmap(
   s_state.decompressed_offset += chunk_size;
   return true;
 }
+#endif
 
 // Handle single-message 1-bit B&W (no compression)
 static bool handle_1bit_single_message(
@@ -181,6 +187,7 @@ static bool handle_1bit_single_message(
   return true;
 }
 
+#ifdef PBL_COLOR
 // Handle single-message 4-bit color (compressed)
 static bool handle_4bit_single_message(
   const FirstMessageHeader *first_header,
@@ -308,6 +315,7 @@ static bool handle_continuation_message(
 
   return true;
 }
+#endif
 
 bool message_assembler_process(
   const uint8_t *msg_data,
@@ -324,6 +332,7 @@ bool message_assembler_process(
     return false;
   }
 
+#ifdef PBL_COLOR
   uint8_t header_byte = msg_data[0];
 
   if (header_byte & 0x01) {
@@ -335,6 +344,7 @@ bool message_assembler_process(
     }
     return handle_continuation_message(&cont_header, callback);
   }
+#endif
 
   // First message (bit 0 = 0)
   FirstMessageHeader first_header;
@@ -351,15 +361,15 @@ bool message_assembler_process(
     return false;
   }
 
+#ifdef PBL_COLOR
   if (first_header.multi_message) {
     return handle_multi_message_first(&first_header);
   }
 
-  if (first_header.format == MESSAGE_FORMAT_1BIT_BW) {
-    return handle_1bit_single_message(&first_header, callback);
-  } else if (first_header.format == MESSAGE_FORMAT_4BIT_COLOR) {
+  if (first_header.format == MESSAGE_FORMAT_4BIT_COLOR) {
     return handle_4bit_single_message(&first_header, callback);
   }
+#endif
 
-  return true;
+  return handle_1bit_single_message(&first_header, callback);
 }
