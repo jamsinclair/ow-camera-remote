@@ -11,6 +11,7 @@
 #include "../preview/message_header.h"
 #include "../settings/preview_settings.h"
 #include "../app_settings.h"
+#include "../logging.h"
 #include "../i18n.h"
 
 static Window *s_preview_window;
@@ -20,7 +21,7 @@ static TextLayer *s_countdown_layer;
 static GBitmap *s_frame_buffer;
 static GBitmap *s_camera_bitmap;
 static GBitmap *s_gear_bitmap;
-static GBitmap *s_timer_bitmaps[5];  // Bitmaps for 0, 3, 5, 10, 15 seconds
+static GBitmap *s_timer_bitmap;
 
 // Window visibility state
 static bool s_preview_visible = false;
@@ -70,8 +71,12 @@ static uint8_t get_timer_index() {
 }
 
 static void update_timer_icon() {
-  uint8_t index = get_timer_index();
-  action_bar_layer_set_icon(s_action_bar, BUTTON_ID_UP, s_timer_bitmaps[index]);
+  GBitmap *previous_bitmap = s_timer_bitmap;
+  s_timer_bitmap = gbitmap_create_with_resource(TIMER_RESOURCE_IDS[get_timer_index()]);
+  action_bar_layer_set_icon(s_action_bar, BUTTON_ID_UP, s_timer_bitmap);
+  if (previous_bitmap) {
+    gbitmap_destroy(previous_bitmap);
+  }
 }
 
 
@@ -523,15 +528,9 @@ static void preview_window_load(Window *window) {
   s_camera_bitmap = gbitmap_create_with_resource(RESOURCE_ID_CAMERA);
   s_gear_bitmap = gbitmap_create_with_resource(RESOURCE_ID_GEAR);
 
-  // Load timer icon bitmaps
-  for (uint8_t i = 0; i < 5; i++) {
-    s_timer_bitmaps[i] = gbitmap_create_with_resource(TIMER_RESOURCE_IDS[i]);
-  }
-
   // Set up action bar layer with icons
   s_action_bar = action_bar_layer_create();
-  uint8_t timer_index = get_timer_index();
-  action_bar_layer_set_icon(s_action_bar, BUTTON_ID_UP, s_timer_bitmaps[timer_index]);
+  update_timer_icon();
   action_bar_layer_set_icon(s_action_bar, BUTTON_ID_SELECT, s_camera_bitmap);
   action_bar_layer_set_icon(s_action_bar, BUTTON_ID_DOWN, s_gear_bitmap);
   action_bar_layer_set_click_config_provider(s_action_bar, (ClickConfigProvider)click_config_provider);
@@ -542,10 +541,9 @@ static void preview_window_appear(Window *window) {
   s_preview_visible = true;
   update_timer_icon();
 
-  // Reinitialize frame buffer in case color mode changed while menu was open
+  // Recreate the frame buffer freed in preview_window_disappear, using the current color mode
   frame_buffer_manager_init();
 
-  // Get updated frame buffer after potential reinitialization
   s_frame_buffer = frame_buffer_manager_get_buffer();
   if (!s_frame_buffer) {
     APP_LOG(APP_LOG_LEVEL_ERROR, "preview_window_appear: Failed to get frame buffer after reinit");
@@ -574,6 +572,11 @@ static void preview_window_disappear(Window *window) {
     s_request_retry_timer = NULL;
   }
   s_frame_requested = false;
+
+  // Leave more memory for menus, preview_window_appear creates a new frame buffer
+  message_assembler_deinit();
+  frame_buffer_manager_deinit();
+  s_frame_buffer = NULL;
 }
 
 static void preview_window_unload(Window *window) {
@@ -604,11 +607,9 @@ static void preview_window_unload(Window *window) {
     action_bar_layer_destroy(s_action_bar);
     s_action_bar = NULL;
   }
-  for (uint8_t i = 0; i < 5; i++) {
-    if (s_timer_bitmaps[i]) {
-      gbitmap_destroy(s_timer_bitmaps[i]);
-      s_timer_bitmaps[i] = NULL;
-    }
+  if (s_timer_bitmap) {
+    gbitmap_destroy(s_timer_bitmap);
+    s_timer_bitmap = NULL;
   }
   if (s_camera_bitmap) {
     gbitmap_destroy(s_camera_bitmap);

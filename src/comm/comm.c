@@ -1,6 +1,7 @@
 #include <pebble.h>
 #include "comm/comm.h"
 #include "../app_settings.h"
+#include "../logging.h"
 #include <time.h>
 
 typedef void(MsgReceivedCallback)(void);
@@ -415,12 +416,15 @@ void init_comm() {
   app_message_register_outbox_failed(outbox_failed_handler);
 
   // Calculate inbox size based on device type
-  // For b/w devices: size is based on actual image data (1bit per pixel)
+  // For b/w devices: one uncompressed frame (1bit per pixel), plus room for the preamble and dictionary headers
   // For color devices: use maximum 8KB
-  uint32_t inbox_size = PBL_IF_COLOR_ELSE(
-    8192,
-    ((PBL_DISPLAY_WIDTH * PBL_DISPLAY_HEIGHT) / 8) + 256
-  );
+#ifdef PBL_COLOR
+  uint32_t inbox_size = 8192;
+#else
+  AppSettings *settings = app_get_settings();
+  uint32_t frame_pixels = (settings->screen_width - settings->action_bar_width) * settings->screen_height;
+  uint32_t inbox_size = (frame_pixels / 8) + 32;
+#endif
   uint32_t outbox_size = 52;
 
   app_message_open(inbox_size, outbox_size);
