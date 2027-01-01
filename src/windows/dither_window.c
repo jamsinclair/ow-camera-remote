@@ -1,6 +1,7 @@
 #include <pebble.h>
 #include "dither_window.h"
 #include "../settings/dither_settings.h"
+#include "../i18n.h"
 
 typedef struct {
   uint8_t value;
@@ -15,6 +16,23 @@ static const DitheringOption DITHERING_OPTIONS[] = {
   {4, "Atkinson"}
 };
 #define NUM_DITHERING_OPTIONS 5
+
+const char *dither_setting_name(uint8_t algorithm) {
+  switch (algorithm) {
+    case 0:
+      return i18n_tr("Floyd-Steinberg", "Флойд-Стейнберг");
+    case 1:
+      return i18n_tr("Bayer 2x2", "Байер 2x2");
+    case 2:
+      return i18n_tr("Bayer 4x4", "Байер 4x4");
+    case 3:
+      return i18n_tr("Bayer 8x8", "Байер 8x8");
+    case 4:
+      return i18n_tr("Atkinson", "Аткинсон");
+    default:
+      return "";
+  }
+}
 
 static Window *s_dither_window;
 static SimpleMenuLayer *s_menu_layer;
@@ -62,7 +80,7 @@ static void dither_window_unload(Window *window) {
 void dither_window_push() {
   // Initialize menu items with dithering options
   for (uint16_t i = 0; i < NUM_DITHERING_OPTIONS; i++) {
-    snprintf(s_menu_titles[i], sizeof(s_menu_titles[i]), "%s", DITHERING_OPTIONS[i].label);
+    snprintf(s_menu_titles[i], sizeof(s_menu_titles[i]), "%s", dither_setting_name(DITHERING_OPTIONS[i].value));
 
     s_menu_items[i] = (SimpleMenuItem) {
       .title = s_menu_titles[i],
