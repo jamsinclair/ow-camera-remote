@@ -164,7 +164,7 @@ static void menu_window_unload(Window *window) {
 void menu_window_push() {
   // Initialize menu items
   s_menu_items[MENU_ROW_CAMERA] = (SimpleMenuItem){
-    .title = i18n_tr("Switch Camera", "Сменить камеру"),
+    .title = i18n_tr("Switch Camera", "Сменить"),
     .subtitle = i18n_tr("Toggle front or back", "Передняя / задняя"),
     .callback = menu_select_callback,
   };
@@ -198,7 +198,7 @@ void menu_window_push() {
   snprintf(s_timer_vibration_subtitle, sizeof(s_timer_vibration_subtitle), "%s", vibration_enabled ? i18n_tr("On", "Вкл") : i18n_tr("Off", "Выкл"));
 
   s_menu_items[MENU_ROW_TIMER_VIBRATION] = (SimpleMenuItem){
-    .title = i18n_tr("Timer Vibration", "Вибрация таймера"),
+    .title = i18n_tr("Timer Vibration", "Вибрация"),
     .subtitle = s_timer_vibration_subtitle,
     .callback = menu_select_callback,
   };
