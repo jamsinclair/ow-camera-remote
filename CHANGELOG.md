@@ -11,6 +11,16 @@ Versions use `X.Y`, as the Rebble store does not support semantic versioning:
 
 Versions before 2.2 used `X.Y.Z`.
 
+## [Unreleased]
+
+### Changed
+
+- Reduce memory use on all watches, most of all on black and white ones.
+
+### Fixed
+
+- Fix crashes, missing live previews and menus not opening on the original Pebble and Pebble Steel, which were running out of memory.
+
 ## [2.2] - 2027-01-01
 
 ### Changed

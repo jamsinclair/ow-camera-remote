@@ -2,6 +2,7 @@
 #include "frame_buffer_manager.h"
 #include "bw_format.h"
 #include "message_header.h"
+#include "../logging.h"
 #include <string.h>
 
 size_t frame_renderer_get_expected_size(uint16_t width, uint16_t height) {

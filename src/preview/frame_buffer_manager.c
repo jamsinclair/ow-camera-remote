@@ -1,5 +1,6 @@
 #include "frame_buffer_manager.h"
 #include "../app_settings.h"
+#include "../logging.h"
 #ifdef PBL_COLOR
 #include "../settings/color_settings.h"
 #endif

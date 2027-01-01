@@ -3,6 +3,7 @@
 #include "windows/menu_window.h"
 #include "windows/preview_window.h"
 #include "app_settings.h"
+#include "logging.h"
 #include "preview/frame_buffer_manager.h"
 #include "settings/settings.h"
 #include "settings/storage_keys.h"
