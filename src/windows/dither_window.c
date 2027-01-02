@@ -9,15 +9,15 @@ static const uint8_t DITHERING_OPTIONS[] = {0, 1, 2, 3, 4};
 const char *dither_setting_name(uint8_t algorithm) {
   switch (algorithm) {
     case 0:
-      return i18n_tr("Floyd-Steinberg", "Флойд-Стейнберг");
+      return i18n_tr("Floyd-Steinberg", "Флойд-Стейнберг", "Floyd-Steinberg");
     case 1:
-      return i18n_tr("Bayer 2x2", "Байер 2x2");
+      return i18n_tr("Bayer 2x2", "Байер 2x2", "Bayer 2x2");
     case 2:
-      return i18n_tr("Bayer 4x4", "Байер 4x4");
+      return i18n_tr("Bayer 4x4", "Байер 4x4", "Bayer 4x4");
     case 3:
-      return i18n_tr("Bayer 8x8", "Байер 8x8");
+      return i18n_tr("Bayer 8x8", "Байер 8x8", "Bayer 8x8");
     case 4:
-      return i18n_tr("Atkinson", "Аткинсон");
+      return i18n_tr("Atkinson", "Аткинсон", "Atkinson");
     default:
       return "";
   }
