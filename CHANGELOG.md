@@ -11,7 +11,7 @@ Versions use `X.Y`, as the Rebble store does not support semantic versioning:
 
 Versions before 2.2 used `X.Y.Z`.
 
-## [Unreleased]
+## [2.3] - 2027-01-02
 
 ### Added
 
