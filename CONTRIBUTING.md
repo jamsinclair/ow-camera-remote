@@ -44,6 +44,30 @@ If you're considering a new feature, start a discussion (issue or PR) to confirm
 
 ## Building & Testing
 
+### Installing the Pebble SDK
+
+These steps come from the [Pebble SDK docs](https://developer.repebble.com/sdk/), which also cover Fedora. On Windows, use Ubuntu in WSL.
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+1. Install the system packages:
+
+   ```bash
+   # macOS
+   brew install node libpng
+
+   # Ubuntu 24.04 or newer
+   sudo apt install nodejs npm libsdl2-2.0-0 libglib2.0-0 libpixman-1-0 zlib1g libsndio7.0
+   ```
+
+1. Install the Pebble tool, then the SDK. The tool doesn't support Python 3.14 yet, so this picks 3.13:
+
+   ```bash
+   uv tool install --python 3.13 pebble-tool
+   pebble sdk install latest
+   ```
+
+### Building the app
+
 Using the Pebble SDK, you can build and deploy the app to your watch. Run the following command in the project directory:
 
 ```bash
@@ -71,7 +95,7 @@ After changing text, translations or layouts, screenshot every screen on every w
 tools/screenshot_sheet.py ru_RU
 ```
 
-This needs [uv](https://docs.astral.sh/uv/) as well as the Pebble SDK. The image is saved to `build/screenshots-ru_RU.png`. Add `--platforms basalt chalk` to only check some watches.
+This needs uv and the Pebble SDK. The image is saved to `build/screenshots-ru_RU.png`. Add `--platforms basalt chalk` to only check some watches.
 
 To add, change or remove a screen, edit the `SCREENS` list at the top of the script.
 
