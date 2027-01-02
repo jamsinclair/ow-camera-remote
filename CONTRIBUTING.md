@@ -63,6 +63,18 @@ To debug logs from the watch, use:
 pebble logs --cloudpebble
 ```
 
+### Checking text and layouts
+
+After changing text, translations or layouts, screenshot every screen on every watch in one image:
+
+```bash
+tools/screenshot_sheet.py ru_RU
+```
+
+This needs [uv](https://docs.astral.sh/uv/) as well as the Pebble SDK. The image is saved to `build/screenshots-ru_RU.png`. Add `--platforms basalt chalk` to only check some watches.
+
+To add, change or remove a screen, edit the `SCREENS` list at the top of the script.
+
 ## Submitting Changes
 
 1. **Create a branch** from `master` for your work
