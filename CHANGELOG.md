@@ -13,6 +13,10 @@ Versions before 2.2 used `X.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- Add Russian, Japanese, and Simplified and Traditional Chinese translations.
+
 ### Changed
 
 - Reduce memory use on all watches, most of all on black and white ones.
