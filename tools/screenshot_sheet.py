@@ -9,6 +9,7 @@
   tools/screenshot_sheet.py ru_RU --platforms basalt chalk --output russian.png
 
 Needs the Pebble SDK and uv. Your own build folder and emulators are left alone.
+Screens that can't be captured say why in the image, with the full error printed.
 """
 
 import argparse
@@ -52,10 +53,14 @@ LANGUAGE_PACK_URL = "https://github.com/coredevices/pebbleos-translations/releas
 SDK_FOLDERS = ["Library/Application Support/Pebble SDK", ".pebble-sdk", ".local/share/pebble-sdk"]
 
 
+class CommandFailed(SystemExit):
+  pass
+
+
 def run(*command, **options):
   result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **options)
   if result.returncode != 0:
-    raise SystemExit(f"{' '.join(map(str, command))} failed:\n{result.stdout}")
+    raise CommandFailed(f"{' '.join(map(str, command))} failed:\n{result.stdout}")
 
 
 def build_with_locale(locale, work_dir):
@@ -114,31 +119,56 @@ class Emulator:
 
 
 def capture_screens(platform, pbw, language_pack, work_dir):
+  """Returns an image for each screen, or the reason it's missing."""
   emulator = Emulator(platform, work_dir)
-  images = []
+  captures = []
   try:
     if language_pack:
-      emulator.pebble("fw", "install-lang", language_pack)
+      try:
+        emulator.pebble("fw", "install-lang", language_pack)
+      except CommandFailed as error:
+        print(f"{platform}: {error}")
+        return ["Language pack\ndidn't install"] * len(SCREENS)
     done = None
-    for number, (_, steps) in enumerate(SCREENS):
-      # Saves time by carrying on from the previous screen when its steps lead to this one
-      if done is None or steps[:len(done)] != done:
-        emulator.pebble("install", pbw)  # Also relaunches the app
-        time.sleep(0.5)
-        done = []
-      for step in steps[len(done):]:
-        emulator.do(step)
-      done = steps
-      file = work_dir / f"{platform}-{number}.png"
-      emulator.pebble("screenshot", "--no-open", file)
-      images.append(Image.open(file).convert("RGB"))
+    for number, (title, steps) in enumerate(SCREENS):
+      try:
+        # Saves time by carrying on from the previous screen when its steps lead to this one
+        if done is None or steps[:len(done)] != done:
+          emulator.pebble("install", pbw)  # Also relaunches the app
+          time.sleep(0.5)
+          done = []
+        for step in steps[len(done):]:
+          emulator.do(step)
+        done = steps
+        file = work_dir / f"{platform}-{number}.png"
+        emulator.pebble("screenshot", "--no-open", file)
+        captures.append(Image.open(file).convert("RGB"))
+      except CommandFailed as error:
+        print(f"{platform}, {title}: {error}")
+        captures.append("Couldn't capture\nthis screen")
+        done = None
   finally:
-    emulator.pebble("kill")
-  print(f"Captured {platform}")
-  return images
+    try:
+      emulator.pebble("kill")
+    except CommandFailed as error:
+      print(f"{platform}: {error}")
+  print(f"Finished {platform}")
+  return captures
 
 
-def draw_sheet(rows, output):
+def draw_missing_screen(reason, size):
+  image = Image.new("RGB", size, "#f6d5d5")
+  center = (size[0] // 2, size[1] // 2)
+  ImageDraw.Draw(image).text(center, reason, fill="#a00000", font=ImageFont.load_default(size=14), anchor="mm", align="center")
+  return image
+
+
+def draw_sheet(captures, output):
+  rows = {}
+  for platform, screens in captures.items():
+    size = next((screen.size for screen in screens if isinstance(screen, Image.Image)), (144, 168))
+    rows[platform] = [draw_missing_screen(screen, size) if isinstance(screen, str) else screen for screen in screens]
+
   gap, label_width, header_height = 12, 120, 40
   column_width = max(image.width for images in rows.values() for image in images) + gap
   height = header_height + sum(images[0].height + gap for images in rows.values())
@@ -177,10 +207,10 @@ def main():
     pbw = build_with_locale(args.locale, work_dir)
     print(f"Capturing {len(SCREENS)} screens on {', '.join(args.platforms)}")
     with ThreadPoolExecutor(len(args.platforms)) as pool:
-      captures = pool.map(lambda platform: capture_screens(platform, pbw, language_pack, work_dir), args.platforms)
-      rows = dict(zip(args.platforms, captures))
+      results = pool.map(lambda platform: capture_screens(platform, pbw, language_pack, work_dir), args.platforms)
+      captures = dict(zip(args.platforms, results))
 
-  draw_sheet(rows, output)
+  draw_sheet(captures, output)
   print(f"Saved {output}")
 
 

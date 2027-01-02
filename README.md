@@ -37,6 +37,19 @@ Source code for the companion app is available at [github.com/jamsinclair/ow-cam
 - **Dither**: Choose the dither mode for the preview image (defaults to Floyd-Steinberg)
 - **Color Mode**: Choose between color and black-and-white preview (color devices only). Black-and-white previews have a faster frame rate.
 
+## Languages
+
+The app follows your watch's language:
+
+- English
+- Russian
+- Japanese (not available on the original Pebble and Pebble Steel)
+- Chinese (Simplified and Traditional)
+
+To change it, install a language pack from your phone's Pebble app. Any other language shows in English.
+
+Spotted a mistake in a translation? Fixes are welcome, they're all in [src/i18n.c](src/i18n.c).
+
 ## Building
 
 Built with the Pebble SDK. See [CONTRIBUTING.md](CONTRIBUTING.md) for build and development details.

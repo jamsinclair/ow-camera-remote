@@ -3,32 +3,21 @@
 #include "../settings/dither_settings.h"
 #include "../i18n.h"
 
-typedef struct {
-  uint8_t value;
-  const char *label;
-} DitheringOption;
-
-static const DitheringOption DITHERING_OPTIONS[] = {
-  {0, "Floyd-Steinberg"},
-  {1, "Bayer 2x2"},
-  {2, "Bayer 4x4"},
-  {3, "Bayer 8x8"},
-  {4, "Atkinson"}
-};
+static const uint8_t DITHERING_OPTIONS[] = {0, 1, 2, 3, 4};
 #define NUM_DITHERING_OPTIONS 5
 
 const char *dither_setting_name(uint8_t algorithm) {
   switch (algorithm) {
     case 0:
-      return i18n_tr("Floyd-Steinberg", "Флойд-Стейнберг");
+      return i18n_get(STR_FLOYD_STEINBERG);
     case 1:
-      return i18n_tr("Bayer 2x2", "Байер 2x2");
+      return i18n_get(STR_BAYER_2X2);
     case 2:
-      return i18n_tr("Bayer 4x4", "Байер 4x4");
+      return i18n_get(STR_BAYER_4X4);
     case 3:
-      return i18n_tr("Bayer 8x8", "Байер 8x8");
+      return i18n_get(STR_BAYER_8X8);
     case 4:
-      return i18n_tr("Atkinson", "Аткинсон");
+      return i18n_get(STR_ATKINSON);
     default:
       return "";
   }
@@ -45,7 +34,7 @@ static SimpleMenuSection s_menu_sections[1];
 static char s_menu_titles[NUM_DITHERING_OPTIONS][32];
 
 static void menu_select_callback(int index, void *context) {
-  uint8_t selected_algorithm = DITHERING_OPTIONS[index].value;
+  uint8_t selected_algorithm = DITHERING_OPTIONS[index];
   dither_save_to_storage(selected_algorithm);
 
   // Pop the settings window to return to menu
@@ -63,7 +52,7 @@ static void dither_window_load(Window *window) {
   uint8_t current_algorithm = dither_get_algorithm();
   uint16_t selected_index = 0;
   for (uint16_t i = 0; i < NUM_DITHERING_OPTIONS; i++) {
-    if (DITHERING_OPTIONS[i].value == current_algorithm) {
+    if (DITHERING_OPTIONS[i] == current_algorithm) {
       selected_index = i;
       break;
     }
@@ -80,7 +69,7 @@ static void dither_window_unload(Window *window) {
 void dither_window_push() {
   // Initialize menu items with dithering options
   for (uint16_t i = 0; i < NUM_DITHERING_OPTIONS; i++) {
-    snprintf(s_menu_titles[i], sizeof(s_menu_titles[i]), "%s", dither_setting_name(DITHERING_OPTIONS[i].value));
+    snprintf(s_menu_titles[i], sizeof(s_menu_titles[i]), "%s", dither_setting_name(DITHERING_OPTIONS[i]));
 
     s_menu_items[i] = (SimpleMenuItem) {
       .title = s_menu_titles[i],
