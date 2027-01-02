@@ -2,13 +2,30 @@
 
 #include <stdbool.h>
 
+typedef enum {
+  STR_ON,
+  STR_OFF,
+  STR_SWITCH_CAMERA,
+  STR_FRONT_OR_BACK,
+  STR_PREVIEW,
+  STR_TIMER,
+  STR_SECONDS_SUFFIX,
+  STR_TIMER_VIBRATION,
+  STR_COLOR_MODE,
+  STR_COLOR_4BIT,
+  STR_BLACK_AND_WHITE_1BIT,
+  STR_DITHER_SETTING,
+  STR_FLOYD_STEINBERG,
+  STR_BAYER_2X2,
+  STR_BAYER_4X4,
+  STR_BAYER_8X8,
+  STR_ATKINSON,
+  STR_PREVIEW_OFF,
+  STR_WAITING_FOR_PREVIEW,
+  STR_WAITING_APP_OPEN,
+  STRING_COUNT,
+} StringId;
+
 void i18n_init(void);
 bool i18n_is_english(void);
-const char *i18n_select(const char *en, const char *ru, const char *ja);
-
-#if defined(PBL_PLATFORM_APLITE)
-// Japanese language packs are too big for the original Pebble, so save memory by leaving it out
-#define i18n_tr(en, ru, ja) i18n_select(en, ru, en)
-#else
-#define i18n_tr(en, ru, ja) i18n_select(en, ru, ja)
-#endif
+const char *i18n_get(StringId id);
