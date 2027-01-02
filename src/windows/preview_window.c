@@ -12,6 +12,7 @@
 #include "../settings/preview_settings.h"
 #include "../app_settings.h"
 #include "../logging.h"
+#include "../i18n.h"
 
 static Window *s_preview_window;
 static Layer *s_canvas_layer;
@@ -404,7 +405,7 @@ static void canvas_update_proc(Layer *this_layer, GContext *ctx) {
       text_bounds.origin.y = (bounds.size.h / 2) - 40;
       #endif
 
-      graphics_draw_text(ctx, "Preview\n\nOff", fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD),
+      graphics_draw_text(ctx, i18n_tr("Preview\n\nOff", "Превью\n\nВыкл"), fonts_get_system_font(i18n_is_ru() ? FONT_KEY_GOTHIC_18_BOLD : FONT_KEY_GOTHIC_24_BOLD),
                          text_bounds, GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
     }
   } else {
@@ -432,10 +433,10 @@ static void canvas_update_proc(Layer *this_layer, GContext *ctx) {
 
     if (s_timeout_count >= TIMEOUT_THRESHOLD) {
       // Show message asking if app is open on phone
-      graphics_draw_text(ctx, "Waiting...\nApp open?", fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD),
+      graphics_draw_text(ctx, i18n_tr("Waiting...\nApp open?", "Ждём...\nПриложение\nзапущено?"), fonts_get_system_font(i18n_is_ru() ? FONT_KEY_GOTHIC_18_BOLD : FONT_KEY_GOTHIC_24_BOLD),
                          text_bounds, GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
     } else {
-      graphics_draw_text(ctx, "Waiting for preview...", fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD),
+      graphics_draw_text(ctx, i18n_tr("Waiting for preview...", "Ждём превью..."), fonts_get_system_font(i18n_is_ru() ? FONT_KEY_GOTHIC_18_BOLD : FONT_KEY_GOTHIC_24_BOLD),
                          text_bounds, GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
     }
   }

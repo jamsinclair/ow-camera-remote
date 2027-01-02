@@ -7,6 +7,7 @@
 #include "preview/frame_buffer_manager.h"
 #include "settings/settings.h"
 #include "settings/storage_keys.h"
+#include "i18n.h"
 
 // Global colors used by windows
 GColor BG_COLOR;
@@ -46,6 +47,8 @@ static void detect_watch_model() {
 }
 
 static void init(void) {
+  i18n_init();
+
   BG_COLOR = COLOR_FALLBACK(GColorBlueMoon, GColorBlack);
   TEXT_COLOR = GColorWhite;
 

@@ -10,6 +10,7 @@
 #include "../settings/preview_settings.h"
 #include "../preview/frame_buffer_manager.h"
 #include "../comm/comm.h"
+#include "../i18n.h"
 
 #if defined(PBL_COLOR)
   #define NUM_MENU_ITEMS 6
@@ -72,9 +73,9 @@ static void menu_select_callback(int index, void *ctx) {
       // Update subtitle immediately to show new value
       uint16_t timer_val = timer_get_value();
       if (timer_val == 0) {
-        snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "Off");
+        snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%s", i18n_tr("Off", "Выкл"));
       } else {
-        snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%us", timer_val);
+        snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%u%s", timer_val, i18n_tr("s", " с"));
       }
       s_menu_items[MENU_ROW_TIMER].subtitle = s_timer_subtitle;
       // Mark menu layer dirty to refresh display
@@ -84,7 +85,7 @@ static void menu_select_callback(int index, void *ctx) {
       timer_toggle_vibration();
       // Update subtitle immediately
       uint8_t vibration_enabled = timer_is_vibration_enabled();
-      snprintf(s_timer_vibration_subtitle, sizeof(s_timer_vibration_subtitle), "%s", vibration_enabled ? "On" : "Off");
+      snprintf(s_timer_vibration_subtitle, sizeof(s_timer_vibration_subtitle), "%s", vibration_enabled ? i18n_tr("On", "Вкл") : i18n_tr("Off", "Выкл"));
       s_menu_items[MENU_ROW_TIMER_VIBRATION].subtitle = s_timer_vibration_subtitle;
       layer_mark_dirty(simple_menu_layer_get_layer(s_menu_layer));
       break;
@@ -94,7 +95,7 @@ static void menu_select_callback(int index, void *ctx) {
       // Update subtitle immediately
       FrameFormat format = color_get_format();
       snprintf(s_color_mode_subtitle, sizeof(s_color_mode_subtitle),
-               "%s", format == FRAME_FORMAT_4BIT_COLOR ? "Color (4bit)" : "B&W (1bit)");
+               "%s", format == FRAME_FORMAT_4BIT_COLOR ? i18n_tr("Color (4bit)", "Цвет (4 бит)") : i18n_tr("B&W (1bit)", "Ч/Б (1 бит)"));
       s_menu_items[MENU_ROW_COLOR_MODE].subtitle = s_color_mode_subtitle;
       layer_mark_dirty(simple_menu_layer_get_layer(s_menu_layer));
       break;
@@ -103,7 +104,7 @@ static void menu_select_callback(int index, void *ctx) {
       preview_toggle();
       // Update subtitle immediately
       uint8_t preview_enabled = preview_is_enabled();
-      snprintf(s_preview_subtitle, sizeof(s_preview_subtitle), "%s", preview_enabled ? "On" : "Off");
+      snprintf(s_preview_subtitle, sizeof(s_preview_subtitle), "%s", preview_enabled ? i18n_tr("On", "Вкл") : i18n_tr("Off", "Выкл"));
       s_menu_items[MENU_ROW_PREVIEW].subtitle = s_preview_subtitle;
       layer_mark_dirty(simple_menu_layer_get_layer(s_menu_layer));
       break;
@@ -122,35 +123,34 @@ static void menu_window_load(Window *window) {
 static void menu_window_appear(Window *window) {
   // Update dither subtitle
   uint8_t dithering = dither_get_algorithm();
-  const char *dither_names[] = {"Floyd-Steinberg", "Bayer 2x2", "Bayer 4x4", "Bayer 8x8", "Atkinson"};
-  snprintf(s_dither_subtitle, sizeof(s_dither_subtitle), "%s", dither_names[dithering]);
+  snprintf(s_dither_subtitle, sizeof(s_dither_subtitle), "%s", dither_setting_name(dithering));
   s_menu_items[MENU_ROW_SETTINGS].subtitle = s_dither_subtitle;
 
   // Update timer subtitle
   uint16_t timer_val = timer_get_value();
   if (timer_val == 0) {
-    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "Off");
+    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%s", i18n_tr("Off", "Выкл"));
   } else {
-    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%us", timer_val);
+    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%u%s", timer_val, i18n_tr("s", " с"));
   }
   s_menu_items[MENU_ROW_TIMER].subtitle = s_timer_subtitle;
 
   // Update timer vibration subtitle
   uint8_t vibration_enabled = timer_is_vibration_enabled();
-  snprintf(s_timer_vibration_subtitle, sizeof(s_timer_vibration_subtitle), "%s", vibration_enabled ? "On" : "Off");
+  snprintf(s_timer_vibration_subtitle, sizeof(s_timer_vibration_subtitle), "%s", vibration_enabled ? i18n_tr("On", "Вкл") : i18n_tr("Off", "Выкл"));
   s_menu_items[MENU_ROW_TIMER_VIBRATION].subtitle = s_timer_vibration_subtitle;
 
   #if defined(PBL_COLOR)
   // Update color mode subtitle
   FrameFormat color_format = color_get_format();
   snprintf(s_color_mode_subtitle, sizeof(s_color_mode_subtitle),
-           "%s", color_format == FRAME_FORMAT_4BIT_COLOR ? "Color (4bit)" : "B&W (1bit)");
+           "%s", color_format == FRAME_FORMAT_4BIT_COLOR ? i18n_tr("Color (4bit)", "Цвет (4 бит)") : i18n_tr("B&W (1bit)", "Ч/Б (1 бит)"));
   s_menu_items[MENU_ROW_COLOR_MODE].subtitle = s_color_mode_subtitle;
   #endif
 
   // Update preview subtitle
   uint8_t preview_enabled = preview_is_enabled();
-  snprintf(s_preview_subtitle, sizeof(s_preview_subtitle), "%s", preview_enabled ? "On" : "Off");
+  snprintf(s_preview_subtitle, sizeof(s_preview_subtitle), "%s", preview_enabled ? i18n_tr("On", "Вкл") : i18n_tr("Off", "Выкл"));
   s_menu_items[MENU_ROW_PREVIEW].subtitle = s_preview_subtitle;
 
   // Mark the menu layer as dirty to refresh the display
@@ -164,17 +164,17 @@ static void menu_window_unload(Window *window) {
 void menu_window_push() {
   // Initialize menu items
   s_menu_items[MENU_ROW_CAMERA] = (SimpleMenuItem){
-    .title = "Switch Camera",
-    .subtitle = "Toggle front or back",
+    .title = i18n_tr("Switch Camera", "Сменить"),
+    .subtitle = i18n_tr("Toggle front or back", "Передняя / задняя"),
     .callback = menu_select_callback,
   };
 
   // Initialize preview menu item
   uint8_t preview_enabled = preview_is_enabled();
-  snprintf(s_preview_subtitle, sizeof(s_preview_subtitle), "%s", preview_enabled ? "On" : "Off");
+  snprintf(s_preview_subtitle, sizeof(s_preview_subtitle), "%s", preview_enabled ? i18n_tr("On", "Вкл") : i18n_tr("Off", "Выкл"));
 
   s_menu_items[MENU_ROW_PREVIEW] = (SimpleMenuItem){
-    .title = "Preview",
+    .title = i18n_tr("Preview", "Предпросмотр"),
     .subtitle = s_preview_subtitle,
     .callback = menu_select_callback,
   };
@@ -182,23 +182,23 @@ void menu_window_push() {
   // Get timer value for subtitle
   uint16_t timer_val = timer_get_value();
   if (timer_val == 0) {
-    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "Off");
+    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%s", i18n_tr("Off", "Выкл"));
   } else {
-    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%us", timer_val);
+    snprintf(s_timer_subtitle, sizeof(s_timer_subtitle), "%u%s", timer_val, i18n_tr("s", " с"));
   }
 
   s_menu_items[MENU_ROW_TIMER] = (SimpleMenuItem){
-    .title = "Timer",
+    .title = i18n_tr("Timer", "Таймер"),
     .subtitle = s_timer_subtitle,
     .callback = menu_select_callback,
   };
 
   // Get timer vibration setting
   uint8_t vibration_enabled = timer_is_vibration_enabled();
-  snprintf(s_timer_vibration_subtitle, sizeof(s_timer_vibration_subtitle), "%s", vibration_enabled ? "On" : "Off");
+  snprintf(s_timer_vibration_subtitle, sizeof(s_timer_vibration_subtitle), "%s", vibration_enabled ? i18n_tr("On", "Вкл") : i18n_tr("Off", "Выкл"));
 
   s_menu_items[MENU_ROW_TIMER_VIBRATION] = (SimpleMenuItem){
-    .title = "Timer Vibration",
+    .title = i18n_tr("Timer Vibration", "Вибрация"),
     .subtitle = s_timer_vibration_subtitle,
     .callback = menu_select_callback,
   };
@@ -207,10 +207,10 @@ void menu_window_push() {
   // Get color mode for subtitle
   FrameFormat color_format = color_get_format();
   snprintf(s_color_mode_subtitle, sizeof(s_color_mode_subtitle),
-           "%s", color_format == FRAME_FORMAT_4BIT_COLOR ? "Color (4bit)" : "B&W (1bit)");
+           "%s", color_format == FRAME_FORMAT_4BIT_COLOR ? i18n_tr("Color (4bit)", "Цвет (4 бит)") : i18n_tr("B&W (1bit)", "Ч/Б (1 бит)"));
 
   s_menu_items[MENU_ROW_COLOR_MODE] = (SimpleMenuItem){
-    .title = "Color Mode",
+    .title = i18n_tr("Color Mode", "Цвет"),
     .subtitle = s_color_mode_subtitle,
     .callback = menu_select_callback,
   };
@@ -218,11 +218,10 @@ void menu_window_push() {
 
   // Get dither algorithm for subtitle
   uint8_t dithering = dither_get_algorithm();
-  const char *dither_names[] = {"Floyd-Steinberg", "Bayer 2x2", "Bayer 4x4", "Bayer 8x8", "Atkinson"};
-  snprintf(s_dither_subtitle, sizeof(s_dither_subtitle), "%s", dither_names[dithering]);
+  snprintf(s_dither_subtitle, sizeof(s_dither_subtitle), "%s", dither_setting_name(dithering));
 
   s_menu_items[MENU_ROW_SETTINGS] = (SimpleMenuItem){
-    .title = "Dither Setting",
+    .title = i18n_tr("Dither Setting", "Сглаживание"),
     .subtitle = s_dither_subtitle,
     .callback = menu_select_callback,
   };
